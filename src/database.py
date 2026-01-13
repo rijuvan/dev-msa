@@ -37,19 +37,19 @@ class Database:
         """)
         self.connection.commit()
     
-    # BUG #1: SQL INJECTION VULNERABILITY
-    # User input is directly concatenated into the SQL query
-    # This allows attackers to execute arbitrary SQL commands
+    # FIX #1: SQL INJECTION VULNERABILITY - FIXED
+    # Using parameterized queries (?) to safely handle user input
+    # The database driver properly escapes all parameters
     def get_user_by_username(self, username: str) -> Optional[Dict[str, Any]]:
         """
         Retrieve a user by their username.
         
-        WARNING: This method has a critical security vulnerability!
+        Uses parameterized queries for safe SQL execution.
         """
         cursor = self.connection.cursor()
-        # VULNERABLE: String concatenation allows SQL injection
-        query = "SELECT * FROM users WHERE username = '" + username + "'"
-        cursor.execute(query)
+        # SECURE: Parameterized query prevents SQL injection
+        # The ? placeholder ensures user input is properly escaped
+        cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
         row = cursor.fetchone()
         if row:
             return dict(row)

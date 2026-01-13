@@ -30,32 +30,28 @@ class TestDatabaseSecurity(unittest.TestCase):
         user = self.db.get_user_by_username("nonexistent")
         self.assertIsNone(user)
     
-    def test_sql_injection_vulnerability(self):
+    def test_sql_injection_prevented(self):
         """
-        DEMONSTRATES BUG #1: SQL Injection Vulnerability
+        VERIFIES FIX #1: SQL Injection Vulnerability - FIXED
         
-        This test shows how an attacker could exploit the vulnerability
-        to bypass authentication or access unauthorized data.
-        
-        The malicious input "' OR '1'='1" changes the query from:
-            SELECT * FROM users WHERE username = 'legitimate_user'
-        To:
+        Previously, malicious input "' OR '1'='1" would change the query to:
             SELECT * FROM users WHERE username = '' OR '1'='1'
         
-        This condition is always true, returning all users!
+        This would return all users due to the always-true condition.
+        
+        With parameterized queries, the input is properly escaped and treated
+        as a literal string, not SQL code. The query safely looks for a user
+        with the literal username "' OR '1'='1" (which doesn't exist).
         """
-        # This malicious input exploits the SQL injection vulnerability
+        # This malicious input would exploit a SQL injection vulnerability
         malicious_username = "' OR '1'='1"
         
-        # Due to the vulnerability, this returns the first user (alice)
-        # instead of None as it should
+        # With parameterized queries, this correctly returns None
         result = self.db.get_user_by_username(malicious_username)
         
-        # BUG: This should be None, but due to SQL injection it returns a user
-        # When the bug is fixed, this test will need to be updated
-        print(f"\n[BUG DEMO] SQL Injection result: {result}")
-        print("[BUG DEMO] Expected: None (user not found)")
-        print("[BUG DEMO] Actual: Returns first user due to SQL injection!")
+        # FIXED: Parameterized queries prevent SQL injection
+        self.assertIsNone(result, "SQL injection attempt should return None")
+        print(f"\n[FIX VERIFIED] SQL Injection prevented - returned: {result}")
 
 
 class TestDatabaseBasic(unittest.TestCase):
