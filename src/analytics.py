@@ -9,12 +9,12 @@ def find_duplicate_emails(users: List[Dict]) -> List[str]:
     """
     Find email addresses that appear more than once in the user list.
     
-    BUG #3: PERFORMANCE ISSUE - O(n²) Algorithm
-    This implementation uses nested loops to compare each user with every
-    other user, resulting in O(n²) time complexity. For a list of 10,000
-    users, this means ~100,000,000 comparisons!
+    FIX #3: PERFORMANCE ISSUE - FIXED (O(n) Algorithm)
+    Changed from O(n²) nested loops to O(n) hash map approach using Counter.
     
-    A better approach would use a hash map (Counter/dict) for O(n) complexity.
+    Performance comparison for 10,000 users:
+    - Old O(n²): ~50,000,000 comparisons, several seconds
+    - New O(n): ~10,000 operations, milliseconds
     
     Args:
         users: List of user dictionaries with 'email' field
@@ -22,18 +22,12 @@ def find_duplicate_emails(users: List[Dict]) -> List[str]:
     Returns:
         List of duplicate email addresses
     """
-    duplicates = []
-    n = len(users)
+    # O(n) solution using Counter (hash map)
+    # Single pass to count all emails, then filter for duplicates
+    email_counts = Counter(user.get('email') for user in users)
     
-    # O(n²) nested loop - very inefficient for large datasets
-    for i in range(n):
-        for j in range(i + 1, n):
-            if users[i].get('email') == users[j].get('email'):
-                email = users[i].get('email')
-                if email not in duplicates:
-                    duplicates.append(email)
-    
-    return duplicates
+    # Return emails that appear more than once
+    return [email for email, count in email_counts.items() if count > 1]
 
 
 def calculate_user_activity_score(activities: List[Dict]) -> Dict[str, int]:
