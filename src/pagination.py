@@ -36,18 +36,20 @@ def paginate(items: List[Any], page: int, per_page: int = 10) -> Dict[str, Any]:
     
     total_items = len(items)
     
-    # BUG #2: OFF-BY-ONE ERROR
-    # This calculation is incorrect - it doesn't properly handle
-    # cases where total_items is exactly divisible by per_page
-    # For example: 20 items with per_page=10 should give 2 pages, not 3
-    total_pages = (total_items // per_page) + 1
+    # FIX #2: OFF-BY-ONE ERROR - FIXED
+    # Use ceiling division to correctly calculate total pages
+    # This handles both divisible and non-divisible cases correctly:
+    #   - 20 items / 10 per_page = 2 pages (not 3)
+    #   - 25 items / 10 per_page = 3 pages
+    #   - 10 items / 10 per_page = 1 page (not 2)
+    # Formula: ceil(a/b) = (a + b - 1) // b  OR  -(-a // b)
+    total_pages = (total_items + per_page - 1) // per_page
     
     # Ensure page is within valid bounds
     page = max(1, min(page, total_pages))
     
     # Calculate start and end indices
-    # Another off-by-one: using (page - 1) * per_page is correct,
-    # but end_index calculation can go out of bounds
+    # Python slicing handles out-of-bounds gracefully, so this is safe
     start_index = (page - 1) * per_page
     end_index = start_index + per_page
     
